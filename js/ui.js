@@ -199,5 +199,5 @@ export async function loadRec(key) {
 
 export function footer() {
   const f = document.getElementById('foot');
-  if (f) { f.className = 'wrap foot'; f.textContent = 'Intonation Trainer. Level A2 to B1. Model voices: your teacher; some models are a computer voice until the teacher records them.'; }
+  if (f) { f.className = 'wrap foot'; f.textContent = 'Intonation Trainer. Level A2 to B1. Model voices: your teacher.'; }
 }

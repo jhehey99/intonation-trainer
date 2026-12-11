@@ -1,4 +1,4 @@
-import { ITEMS, HEARING, PRE_SPEAK, POST_SPEAK } from './data.js';
+import { ITEMS, HEARING, PRE_SPEAK, POST_SPEAK, hearSrc } from './data.js';
 import { header, footer, sentence, playBtn, h, store } from './ui.js';
 import { recWidget } from './recwidget.js';
 
@@ -47,7 +47,7 @@ function render() {
     box.replaceChildren(head,
       h('h1', { style: 'font-size: 22px; font-weight: 500; color: var(--ink2); margin-top: 34px' }, 'Listen. Does the voice go down or up at the end?'),
       h('div', { style: 'display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin-top: 18px' },
-        playBtn(item.src, 'Play the sentence', 'big'), h('p', { style: 'font-size: clamp(30px, 4vw, 48px); font-weight: 700; line-height: 1.1' }, item.text)),
+        playBtn(hearSrc(MODE, q.id), 'Play the sentence', 'big'), h('p', { style: 'font-size: clamp(30px, 4vw, 48px); font-weight: 700; line-height: 1.1' }, item.text)),
       group, out, nextBtn);
   } else {
     let nextBtn;

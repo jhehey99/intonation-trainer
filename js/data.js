@@ -2,16 +2,16 @@
 // by: who recorded the model ('teacher' or 'tts' placeholder). No src = no model audio.
 const T = 'teacher', V = 'tts';
 // Raise this number after you replace audio files, so browsers fetch the new files.
-export const AUDIO_VERSION = 2;
+export const AUDIO_VERSION = 3;
 const it = (text, words, focus, by, src) => ({ text, words, focus, by, src });
 
 export const ITEMS = {
   L02a: it('Really.', ['Really.'], { 0: 'fall' }, T),
   L02b: it('Really?', ['Really?'], { 0: 'rise' }, T),
   L05: it('I live in London.', ['I', 'live', 'in', 'London.'], { 3: 'fall' }, T),
-  L06a: it('She is a teacher.', ['She', 'is', 'a', 'teacher.'], { 3: 'fall' }, V),
-  L06b: it('Where do you live?', ['Where', 'do', 'you', 'live?'], { 3: 'fall' }, V),
-  L06c: it('Sit down.', ['Sit', 'down.'], { 1: 'fall' }, V),
+  L06a: it('She is a teacher.', ['She', 'is', 'a', 'teacher.'], { 3: 'fall' }, T),
+  L06b: it('Where do you live?', ['Where', 'do', 'you', 'live?'], { 3: 'fall' }, T),
+  L06c: it('Sit down.', ['Sit', 'down.'], { 1: 'fall' }, T),
   L07: it('Do you live in London?', ['Do', 'you', 'live', 'in', 'London?'], { 4: 'rise' }, T),
   L08a: it('Do you like coffee?', ['Do', 'you', 'like', 'coffee?'], { 3: 'rise' }, T),
   L08b: it('You are from Hanoi?', ['You', 'are', 'from', 'Hanoi?'], { 3: 'rise' }, T),
@@ -23,19 +23,19 @@ export const ITEMS = {
   L13: it('Where is the station?', ['Where', 'is', 'the', 'station?'], { 3: 'fall' }, T),
   L15: it('Is this seat free?', ['Is', 'this', 'seat', 'free?'], { 3: 'rise' }, T),
   L17: it('Close the door.', ['Close', 'the', 'door.'], { 2: 'fall' }, T),
-  L18a: it('My name is Anna.', ['My', 'name', 'is', 'Anna.'], { 3: 'fall' }, V),
-  L18b: it('What time is the lesson?', ['What', 'time', 'is', 'the', 'lesson?'], { 4: 'fall' }, V),
-  L18c: it('Open your books.', ['Open', 'your', 'books.'], { 2: 'fall' }, V),
-  L18d: it('Why are you late?', ['Why', 'are', 'you', 'late?'], { 3: 'fall' }, V),
-  L18e: it('How much is this shirt?', ['How', 'much', 'is', 'this', 'shirt?'], { 4: 'fall' }, V),
-  L19a: it('Are you ready?', ['Are', 'you', 'ready?'], { 2: 'rise' }, V),
-  L19c: it('Do you have a pen?', ['Do', 'you', 'have', 'a', 'pen?'], { 4: 'rise' }, V),
-  L19d: it('Can I sit here?', ['Can', 'I', 'sit', 'here?'], { 2: 'rise' }, V),
-  L19e: it('Could you repeat that?', ['Could', 'you', 'repeat', 'that?'], { 2: 'rise' }, V),
-  L20a: it('I need a pen, a ruler and some paper.', ['I', 'need', 'a', 'pen,', 'a', 'ruler', 'and', 'some', 'paper.'], { 3: 'rise', 5: 'rise', 8: 'fall' }, V),
-  L20b: it('Do you want rice or noodles?', ['Do', 'you', 'want', 'rice', 'or', 'noodles?'], { 3: 'rise', 5: 'fall' }, V),
-  L20c: it("If you're tired, go to bed.", ['If', "you're", 'tired,', 'go', 'to', 'bed.'], { 2: 'rise', 5: 'fall' }, V),
-  L20d: it('Is it hot or cold today?', ['Is', 'it', 'hot', 'or', 'cold', 'today?'], { 2: 'rise', 4: 'fall' }, V),
+  L18a: it('My name is Anna.', ['My', 'name', 'is', 'Anna.'], { 3: 'fall' }, T),
+  L18b: it('What time is the lesson?', ['What', 'time', 'is', 'the', 'lesson?'], { 4: 'fall' }, T),
+  L18c: it('Open your books.', ['Open', 'your', 'books.'], { 2: 'fall' }, T),
+  L18d: it('Why are you late?', ['Why', 'are', 'you', 'late?'], { 3: 'fall' }, T),
+  L18e: it('How much is this shirt?', ['How', 'much', 'is', 'this', 'shirt?'], { 4: 'fall' }, T),
+  L19a: it('Are you ready?', ['Are', 'you', 'ready?'], { 2: 'rise' }, T),
+  L19c: it('Do you have a pen?', ['Do', 'you', 'have', 'a', 'pen?'], { 4: 'rise' }, T),
+  L19d: it('Can I sit here?', ['Can', 'I', 'sit', 'here?'], { 2: 'rise' }, T),
+  L19e: it('Could you repeat that?', ['Could', 'you', 'repeat', 'that?'], { 2: 'rise' }, T),
+  L20a: it('I need a pen, a ruler and some paper.', ['I', 'need', 'a', 'pen,', 'a', 'ruler', 'and', 'some', 'paper.'], { 3: 'rise', 5: 'rise', 8: 'fall' }, T),
+  L20b: it('Do you want rice or noodles?', ['Do', 'you', 'want', 'rice', 'or', 'noodles?'], { 3: 'rise', 5: 'fall' }, T),
+  L20c: it("If you're tired, go to bed.", ['If', "you're", 'tired,', 'go', 'to', 'bed.'], { 2: 'rise', 5: 'fall' }, T),
+  L20d: it('Is it hot or cold today?', ['Is', 'it', 'hot', 'or', 'cold', 'today?'], { 2: 'rise', 4: 'fall' }, T),
   // Speak (post-test): no model audio
   S1: it('What is your name?', ['What', 'is', 'your', 'name?'], { 3: 'fall' }),
   S2: it('Is this your bag?', ['Is', 'this', 'your', 'bag?'], { 3: 'rise' }),
@@ -91,3 +91,6 @@ export const SLIDES = [
   { stage: 'Try', type: 'practice', title: 'Practise with your own voice' },
   { stage: 'Speak', type: 'remember', title: 'Remember' },
 ];
+
+// The pre-test and Speak listening items have their own teacher recordings.
+export const hearSrc = (mode, id) => `audio/${mode}-${id}.mp3?v=${AUDIO_VERSION}`;

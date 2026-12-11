@@ -4,7 +4,7 @@ import numpy as np
 import librosa
 import soundfile as sf
 
-TEACH, SITE_AUDIO = sys.argv[1], sys.argv[2]
+TEACH, SITE_AUDIO = (sys.argv[1], sys.argv[2]) if len(sys.argv) > 2 else (None, None)
 SR = 44100
 TARGET_DB = -18.0      # loudness of the voiced part (RMS, dBFS)
 PEAK_MAX = 10 ** (-1.0 / 20)
@@ -56,15 +56,16 @@ def clean(src, dst):
     return start / SR, (len(y) / SR)
 
 
-teacher = {f for f in os.listdir(TEACH) if f.endswith('.mp3')}
-for f in sorted(os.listdir(SITE_AUDIO)):
-    if not f.endswith('.mp3'):
-        continue
-    src = os.path.join(TEACH, f) if f in teacher else os.path.join(SITE_AUDIO, f)
-    tmp_src = src
-    if src.startswith(SITE_AUDIO):  # TTS: process from a copy, since we overwrite in place
-        tmp_src = tempfile.mktemp(suffix='.mp3')
-        with open(src, 'rb') as r, open(tmp_src, 'wb') as w:
-            w.write(r.read())
-    lead, dur = clean(tmp_src, os.path.join(SITE_AUDIO, f))
-    print(f"{f:10s} {'teacher' if f in teacher else 'tts':7s} old lead {lead:4.2f}s -> new length {dur:4.2f}s")
+if __name__ == '__main__':
+    teacher = {f for f in os.listdir(TEACH) if f.endswith('.mp3')}
+    for f in sorted(os.listdir(SITE_AUDIO)):
+        if not f.endswith('.mp3'):
+            continue
+        src = os.path.join(TEACH, f) if f in teacher else os.path.join(SITE_AUDIO, f)
+        tmp_src = src
+        if src.startswith(SITE_AUDIO):  # TTS: process from a copy, since we overwrite in place
+            tmp_src = tempfile.mktemp(suffix='.mp3')
+            with open(src, 'rb') as r, open(tmp_src, 'wb') as w:
+                w.write(r.read())
+        lead, dur = clean(tmp_src, os.path.join(SITE_AUDIO, f))
+        print(f"{f:10s} {'teacher' if f in teacher else 'tts':7s} old lead {lead:4.2f}s -> new length {dur:4.2f}s")

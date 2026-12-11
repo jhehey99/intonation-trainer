@@ -8,6 +8,10 @@ const FMAX = 500;
 const YIN_THRESHOLD = 0.15; // first dip under this is the period
 const APERIODIC_MAX = 0.3;  // frames above this are unvoiced
 const GATE_DB = -20;        // drop frames quieter than p95 RMS - 20 dB (silence, hum)
+const TAIL_GATE_DB = -32;   // a voice tail may go down to p95 RMS - 32 dB
+const TAIL_APERIODIC_MAX = 0.45; // a creaky tail is less periodic
+const TAIL_STEP_ST = 2;     // tail pitch must move smoothly, <= 2 st per 10 ms
+const TAIL_MAX = 40;        // extend at most 400 ms
 const SPIKE_ST = 7;         // drop frames this far from the local median
 const MIN_RUN = 3;          // a voiced run needs >= 3 frames (30 ms)
 const BRIDGE = 2;           // join runs split by <= 2 unvoiced frames
@@ -98,6 +102,25 @@ export function analyse(samples, sampleRate) {
     if (r.aperiodicity <= APERIODIC_MAX && r.hz >= FMIN && r.hz <= FMAX) raw[f] = r.hz;
   }
 
+  // 2b. Keep quiet tails. A fall often ends soft and creaky, so its last frames
+  //     miss the strict gate above. Extend each voiced stretch forward while the
+  //     frame is still somewhat loud, still periodic, and the pitch moves smoothly
+  //     (no jump over 2 st per frame). Without this, a fall on a short last word
+  //     can look like the small step up onto that word.
+  const softGate = percentile(rms, 95) * Math.pow(10, TAIL_GATE_DB / 20);
+  for (let f = 1; f < nFrames; f++) {
+    if (raw[f] !== null || raw[f - 1] === null) continue;
+    let prev = raw[f - 1];
+    for (let g = f; g < nFrames && g < f + TAIL_MAX; g++) {
+      if (raw[g] !== null || rms[g] < softGate || rms[g] === 0) break;
+      const r = yin(samples, g * hop, sr, tauMin, tauMax, integ, d);
+      if (r.aperiodicity > TAIL_APERIODIC_MAX || r.hz < FMIN || r.hz > FMAX) break;
+      if (Math.abs(12 * Math.log2(r.hz / prev)) > TAIL_STEP_ST) break;
+      raw[g] = r.hz;
+      prev = r.hz;
+    }
+  }
+
   // 3. Runs of voiced frames (bridge tiny gaps), drop very short runs
   let runs = [];
   let cur = null, gap = 0;
@@ -186,6 +209,27 @@ function moveOf(sts) {
   return { detected, deltaSt: +delta.toFixed(1), ok: true };
 }
 
+// The move inside the last word (last voiced run): end minus start.
+// In English the main move sits on the stressed last word: a high fall can
+// step UP onto the word and then fall inside it ("Open your BOOKS"). The
+// sentence-level measure above sees only the step up, so when the two disagree
+// and the word itself moves clearly, the word decides.
+const NUCLEUS_MIN_FRAMES = 8;
+const NUCLEUS_ST = 0.8;
+function nucleusDelta(st, run) {
+  if (!run) return null;
+  const raw = st.slice(run.startI, run.endI + 1);
+  const mid = median(raw);
+  const seg = raw.filter((v) => Math.abs(v - mid) <= 6); // drop octave errors (about 12 st off)
+  if (seg.length < NUCLEUS_MIN_FRAMES) return null;
+  return median(seg.slice(-3)) - median(seg.slice(0, 3));
+}
+function resolve(m, r) {
+  if (r === null || !m.ok || Math.abs(r) < NUCLEUS_ST) return m;
+  if (Math.sign(r) === Math.sign(m.deltaSt)) return m;
+  return { detected: r > 0 ? 'rise' : 'fall', deltaSt: +r.toFixed(1), ok: true };
+}
+
 function pointsFor(expected, detected, delta) {
   if (detected !== expected) return 0;
   return Math.abs(delta) >= STRONG_ST ? 2 : 1;
@@ -201,9 +245,11 @@ export function score(samples, sampleRate, expected) {
   const st = track.map((p) => p.st);
   let confident = track.length >= 15;
   let moves;
+  const lastRun = voicedRuns[voicedRuns.length - 1];
+  const rLast = nucleusDelta(st, lastRun);
 
   if (n === 1) {
-    const m = moveOf(st);
+    const m = resolve(moveOf(st), rLast);
     if (!m.ok) confident = false;
     moves = [toMove(expected[0], m)];
   } else {
@@ -246,7 +292,7 @@ export function score(samples, sampleRate, expected) {
       }
       moves = chosen.map((ci, j) => toMove(expected[j], cand[ci].m));
       const tailStart = cand[chosen[chosen.length - 1]].endI + 1;
-      moves.push(toMove(expected[n - 1], moveOf(st.slice(tailStart))));
+      moves.push(toMove(expected[n - 1], resolve(moveOf(st.slice(tailStart)), rLast)));
     }
   }
   return { moves, points: moves.reduce((a, m) => a + m.points, 0), max: 2 * n, confident, track };
