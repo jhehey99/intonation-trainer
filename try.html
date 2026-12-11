@@ -28,7 +28,7 @@
 <footer id="foot"></footer>
 <script type="module">
 import { ITEMS, TRY } from './js/data.js';
-import { header, footer, sentence, playBtn, play, h, ICON, store, decode, trackSvg } from './js/ui.js';
+import { header, footer, sentence, playBtn, play, preload, h, ICON, store, decode, trackSvg } from './js/ui.js';
 import { analyse } from './js/scorer.js';
 import { recWidget, feedbackText } from './js/recwidget.js';
 header('Try');
@@ -78,12 +78,12 @@ function render() {
     h('div', { class: 'row', style: 'justify-content: space-between; align-items: center' }, h('h2', { id: 's2', style: 'margin: 0' }, '2. Listen to the model'),
       h('span', { class: 'pill ' + (item.moves.length === 1 ? item.moves[0] : 'mix') }, item.moves.length === 1 ? (item.moves[0] === 'rise' ? 'Rises ↗' : 'Falls ↘') : item.moves.join(', '))),
     h('div', { style: 'display: flex; align-items: center; gap: 20px; margin-top: 10px; flex-wrap: wrap' },
-      playBtn(item.src, 'Play the model', 'big', () => s.redraw(true)),
+      playBtn(item.src, 'Play the model', 'big', (a) => s.follow(a)),
       h('div', { class: 'scrollx', style: 'flex: 1 1 380px; min-width: 0' }, s)),
     item.by === 'tts' ? h('p', { class: 'small muted', style: 'margin-top: 8px' }, 'This model is a computer voice until your teacher records it.') : '');
 
   const modelLine = h('div', { class: 'track' },
-    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Play the model', html: ICON.play, onclick: (e) => play(item.src, e.currentTarget) }),
+    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Play the model', html: ICON.play, onclick: (e) => { play(item.src, e.currentTarget); s.follow(preload(item.src)); } }),
     h('span', { class: 'lbl' }, 'Model'), h('div', { style: 'flex: 1; min-width: 0', html: trackSvg([], '#5AA4DD', 'Model pitch line') }));
   modelTrack(item).then((t) => { modelLine.children[2].innerHTML = trackSvg(t, '#5AA4DD', 'Model pitch line'); }).catch(() => {});
   const youLine = h('div', { class: 'track' }, h('span', { class: 'lbl', style: 'margin-left: 62px' }, 'You'),

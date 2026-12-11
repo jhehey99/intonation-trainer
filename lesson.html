@@ -53,7 +53,7 @@ function sentenceCard(item, why) {
   const s = sentence(item);
   return h('div', { class: 'soft', style: 'padding: 28px' },
     h('div', { style: 'display: flex; justify-content: space-between; align-items: center' },
-      h('div', { style: 'display:flex; align-items:center; gap: 8px' }, playBtn(item.src, 'Play: ' + item.text, '', () => s.redraw(true)), tts(item)), pillFor(item)),
+      h('div', { style: 'display:flex; align-items:center; gap: 8px' }, playBtn(item.src, 'Play: ' + item.text, '', (a) => s.follow(a)), tts(item)), pillFor(item)),
     h('div', { class: 'scrollx', style: 'margin-top: 16px' }, s),
     why ? h('p', { class: 'muted', style: 'text-align: center; margin-top: 18px; font-size: 20px' }, why) : null);
 }
@@ -98,7 +98,7 @@ const R = {
       return h('article', { class: 'soft', style: 'display:flex; flex-direction: column; gap: 14px; min-height: 250px' },
         h('span', { class: 'pill ' + item.moves[0], style: 'align-self: flex-start' }, s.kinds[i]),
         h('div', { class: 'scrollx' }, sn),
-        h('div', { style: 'margin-top: auto; display:flex; justify-content: space-between; align-items: center' }, tts(item) || h('span'), playBtn(item.src, 'Play: ' + item.text, '', () => sn.redraw(true))));
+        h('div', { style: 'margin-top: auto; display:flex; justify-content: space-between; align-items: center' }, tts(item) || h('span'), playBtn(item.src, 'Play: ' + item.text, '', (a) => sn.follow(a))));
     })), h('p', { class: 'rule' }, s.rule)];
   },
   check(s) {

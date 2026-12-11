@@ -69,7 +69,7 @@ footer();
 const item = ITEMS.L05;
 const s = sentence(item);
 document.getElementById('demo').append(s);
-document.getElementById('demo-btn').append(playBtn(item.src, 'Play: I live in London.', '', () => s.redraw(true)));
+document.getElementById('demo-btn').append(playBtn(item.src, 'Play: I live in London.', '', (a) => s.follow(a)));
 
 const bars = document.getElementById('bars');
 for (let i = 0; i < 12; i++) { const b = document.createElement('span'); b.style.cssText = 'width:8px;height:6px;border-radius:4px;background:#E9D3A6'; bars.append(b); }

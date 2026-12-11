@@ -58,7 +58,7 @@ const pair = document.getElementById('pair');
   preload(item.src);
   const s = sentence(item, { size: 'sm' });
   const btn = h('button', { class: 'icon-btn light', type: 'button', 'aria-label': 'Play ' + item.text, html: ICON.speaker });
-  btn.addEventListener('click', () => { play(item.src, btn); s.redraw(true); });
+  btn.addEventListener('click', () => { play(item.src, btn); s.follow(preload(item.src)); });
   pair.append(h('div', { class: 'card', style: 'padding: 20px' },
     h('div', { style: 'display: flex; justify-content: space-between; align-items: center' }, btn,
       h('span', { class: 'pill ' + m }, m === 'rise' ? 'Rises ↗' : 'Falls ↘')),

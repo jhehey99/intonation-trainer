@@ -125,3 +125,5 @@ footer.foot { padding: 40px 0 56px; font-size: 14px; color: var(--ink3); }
 .sent.sm .words { font-size: clamp(16px, 2.6vw, 28px); }
 .track > div { flex: 1; min-width: 0; }
 .track > div svg { display: block; width: 100%; height: 44px; }
+.sent .words .w { border-radius: 8px; transition: background-color .12s, color .12s; }
+.sent .words .w.now { background: #FFE3A3; color: var(--ink); }

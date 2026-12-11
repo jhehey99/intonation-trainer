@@ -1,4 +1,5 @@
 // Shared helpers: header, sentence with pitch cues, audio, recorder, storage.
+import { TIMES } from './timing.js';
 const NS = 'http://www.w3.org/2000/svg';
 
 export const ICON = {
@@ -51,7 +52,48 @@ export function sentence(item, opts = {}) {
   requestAnimationFrame(draw);
   new ResizeObserver(() => draw()).observe(el);
   el.redraw = (anim) => drawLine(el, svg, words, item, anim);
+  el.follow = (audio) => follow(el, words, item, audio);
   return el;
+}
+
+// Word times for this recording; without them, split the voice by word length.
+function wordTimes(item, duration) {
+  const t = TIMES[item.id];
+  if (t && t.length === item.words.length) return t.map(([a, b]) => [Math.min(a, b - 0.05), b]);
+  const a = 0.2, b = Math.max(a + 0.3, (duration || 1.5) - 0.3);
+  const len = item.words.map((w) => w.length + 1), sum = len.reduce((x, y) => x + y, 0);
+  let c = a;
+  return len.map((l) => { const s = c; c += ((b - a) * l) / sum; return [s, c]; });
+}
+
+// Draw the line in step with the voice and highlight the word being spoken.
+function follow(el, words, item, audio) {
+  cancelAnimationFrame(el._raf);
+  const spans = [...words.children];
+  const finish = () => { el._reveal = null; if (el._rect) el._rect.setAttribute('width', 99999); spans.forEach((w) => w.classList.remove('now')); };
+  const step = () => {
+    const P = el._pos;
+    if (!P) return finish();
+    const T = wordTimes(item, audio.duration);
+    const K = [[0, el._x0]];
+    T.forEach(([a, b], i) => { K.push([a, P[i].l]); K.push([b, P[i].r]); });
+    K.push([T[T.length - 1][1] + 0.3, el._xEnd]);
+    const t = audio.currentTime;
+    let x = K[K.length - 1][1];
+    for (let i = 1; i < K.length; i++) {
+      if (t <= K[i][0]) { const [t0, x0] = K[i - 1], [t1, x1] = K[i]; x = x0 + (x1 - x0) * Math.max(0, Math.min(1, (t - t0) / ((t1 - t0) || 1))); break; }
+    }
+    el._reveal = x;
+    if (el._rect) el._rect.setAttribute('width', x);
+    spans.forEach((w, i) => w.classList.toggle('now', t >= T[i][0] && t < T[i][1]));
+    if (audio.paused || audio.ended) return finish();
+    el._raf = requestAnimationFrame(step);
+  };
+  el._reveal = el._x0 || 0;
+  if (el._rect) el._rect.setAttribute('width', el._reveal);
+  if (!audio.paused && audio.currentTime > 0) el._raf = requestAnimationFrame(step);
+  else audio.addEventListener('playing', () => { el._raf = requestAnimationFrame(step); }, { once: true });
+  audio.addEventListener('ended', finish, { once: true });
 }
 
 let markerSeq = 0;
@@ -84,10 +126,16 @@ function drawLine(el, svg, words, item, animate) {
   for (let j = last + 1; j <= n; j++) pts.push([pos[j].c, fromY + (endY - fromY) * ((j - last) / (n - last + 1))]);
   pts.push([Math.min(pos[n].r + 26, box.width - 12), endY]);
   const id = 'ah' + (++markerSeq);
-  svg.innerHTML = `<defs><marker id="${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#5AA4DD"/></marker></defs>
-  <polyline class="${animate ? 'draw' : ''}" points="${pts.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#5AA4DD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#${id})"/>
+  el._pos = pos;
+  el._x0 = pts[0][0] - 6;
+  el._xEnd = pts[pts.length - 1][0] + 18;
+  const w = el._reveal == null ? 99999 : el._reveal;
+  svg.innerHTML = `<defs><marker id="${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#5AA4DD"/></marker>
+  <clipPath id="c${id}"><rect x="-40" y="-40" width="${w}" height="${H + 80}"/></clipPath></defs>
+  <g clip-path="url(#c${id})"><polyline class="${animate ? 'draw' : ''}" points="${pts.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#5AA4DD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#${id})"/>
   ${quick.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#FFD84D" stroke="#fff" stroke-width="2.5"/>`).join('')}
-  ${red.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="15" fill="#FFD7D4"/><circle cx="${x}" cy="${y}" r="8.5" fill="#F23A3A" stroke="#fff" stroke-width="2.5"/>`).join('')}`;
+  ${red.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="15" fill="#FFD7D4"/><circle cx="${x}" cy="${y}" r="8.5" fill="#F23A3A" stroke="#fff" stroke-width="2.5"/>`).join('')}</g>`;
+  el._rect = svg.querySelector('clipPath rect');
 }
 
 // Inline marks for read-aloud lines: "My name is ●ANNA ↘."
@@ -125,7 +173,7 @@ export function play(src, btn, onend) {
 export function playBtn(src, label, cls = '', onplay) {
   preload(src);
   const b = h('button', { class: 'icon-btn ' + cls, type: 'button', 'aria-label': label, html: ICON.speaker });
-  b.addEventListener('click', () => { play(src, b); if (onplay) onplay(); });
+  b.addEventListener('click', () => { play(src, b); if (onplay) onplay(preload(src)); });
   return b;
 }
 
