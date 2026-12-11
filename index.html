@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intonation Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header id="top"></header>
+<main class="wrap" style="padding-bottom: 40px">
+  <section class="row" style="gap: 48px; align-items: center; padding: 32px 0 56px">
+    <div style="flex: 1 1 420px; min-width: 0">
+      <p class="muted" style="font-weight: 500; margin-bottom: 18px">For learners at level A2 to B1. About 15 minutes.</p>
+      <h1 style="font-size: clamp(44px, 6vw, 64px); letter-spacing: -1.5px">Intonation Trainer</h1>
+      <p class="muted" style="font-size: 23px; margin-top: 18px; max-width: 30ch">When does your voice go down ↘, and when does it go up ↗? Hear it, see it, then say it yourself.</p>
+      <div class="row" style="gap: 12px; margin-top: 32px">
+        <a class="btn primary big" href="guide.html">Start with the guide</a>
+        <a class="btn big" href="pretest.html">Take the pre-test</a>
+      </div>
+    </div>
+    <div style="flex: 1 1 520px; min-width: 0">
+      <h2 style="font-size: 18px; margin-bottom: 14px">Same word. Different voice.</h2>
+      <div class="grid2" id="pair"></div>
+      <p class="muted small" style="margin-top: 12px">Press play to hear your teacher. Watch where the blue line goes.</p>
+    </div>
+  </section>
+
+  <section style="padding: 44px 0 52px; border-top: 2px solid var(--line)" aria-labelledby="path-h">
+    <h2 id="path-h" style="font-size: 32px">Your path</h2>
+    <p class="muted" style="margin: 8px 0 26px">Five steps. Go at your own speed, and go back any time.</p>
+    <ol id="path" style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px"></ol>
+  </section>
+
+  <section class="row" style="padding-top: 44px; border-top: 2px solid var(--line)" aria-labelledby="use-h">
+    <h2 id="use-h" style="font-size: 32px; flex: 1 1 100%">In class and at home</h2>
+    <div class="card" style="flex: 1 1 340px">
+      <h3 style="font-size: 22px; margin-bottom: 10px">In class</h3>
+      <p class="muted">Your teacher plays the model. The class repeats it together. Then you read the sentences with a partner.</p>
+    </div>
+    <div class="card" style="flex: 1 1 340px">
+      <h3 style="font-size: 22px; margin-bottom: 10px">At home</h3>
+      <p class="muted">Do the same pages alone. Listen to the model, record yourself, compare the two, and try again until it sounds right.</p>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script type="module">
+import { ITEMS } from './js/data.js';
+import { header, footer, sentence, play, h, ICON } from './js/ui.js';
+header('');
+footer();
+const pair = document.getElementById('pair');
+[['L02a', 'I agree.', 'fall'], ['L02b', 'I am surprised.', 'rise']].forEach(([id, means, m]) => {
+  const item = ITEMS[id];
+  const s = sentence(item, { size: 'sm' });
+  const btn = h('button', { class: 'icon-btn light', type: 'button', 'aria-label': 'Play ' + item.text, html: ICON.speaker });
+  btn.addEventListener('click', () => { play(item.src, btn); s.redraw(true); });
+  pair.append(h('div', { class: 'card', style: 'padding: 20px' },
+    h('div', { style: 'display: flex; justify-content: space-between; align-items: center' }, btn,
+      h('span', { class: 'pill ' + m }, m === 'rise' ? 'Rises ↗' : 'Falls ↘')),
+    h('div', { style: 'margin-top: 8px' }, s),
+    h('p', { class: 'muted', style: 'text-align: center; margin-top: 10px; font-size: 18px' }, means)));
+});
+const steps = [
+  ['Pre-test', 'Show where you start. No grade.', '#7A5230', 'pretest.html'],
+  ['Listen', 'Hear the two moves of your voice.', '#2F6FB0', 'lesson.html'],
+  ['Learn', 'See when English falls and when it rises.', '#B8520E', 'lesson.html#5'],
+  ['Try', 'Copy a model, record yourself, compare.', '#0E7F54', 'try.html'],
+  ['Speak', 'Read new sentences alone and get your score.', '#4A1F0B', 'speak.html'],
+];
+const path = document.getElementById('path');
+steps.forEach(([name, what, c, href], i) => path.append(h('li', { class: 'card', style: 'padding: 20px; display: flex; flex-direction: column; gap: 8px' },
+  h('span', { style: `width: 36px; height: 36px; border-radius: 999px; display: grid; place-items: center; font-weight: 700; color: #fff; background: ${c}` }, String(i + 1)),
+  h('a', { href, style: 'font-size: 20px; font-weight: 600; text-decoration: none' }, name),
+  h('span', { class: 'muted small' }, what))));
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide: Intonation Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header id="top"></header>
+<main class="wrap" style="padding-bottom: 40px">
+  <h1 style="font-size: clamp(36px, 5vw, 52px); letter-spacing: -1px; margin-top: 16px">How to use this lesson</h1>
+  <p class="muted" style="font-size: 21px; margin: 12px 0 36px; max-width: 46ch">Read this page once. It shows the marks you will see on every sentence, and it checks that your microphone works.</p>
+
+  <section class="card" aria-labelledby="cues-h" style="padding: 36px">
+    <h2 id="cues-h" style="font-size: 28px">Four cues to follow</h2>
+    <p class="muted" style="margin: 6px 0 26px">Every sentence in the lesson uses these four marks.</p>
+    <div class="row" style="gap: 32px; align-items: center">
+      <figure class="soft" style="flex: 1 1 460px; min-width: 0; margin: 0; padding: 24px">
+        <div style="display: flex; justify-content: flex-end" id="demo-btn"></div>
+        <div id="demo"></div>
+        <figcaption class="muted small" style="margin-top: 16px">All four cues on one sentence. The sentence is finished, so the voice falls.</figcaption>
+      </figure>
+      <ul style="flex: 1 1 380px; min-width: 0; list-style: none; margin: 0; padding: 0" class="grid2">
+        <li class="soft"><svg width="56" height="36" viewBox="0 0 56 36" aria-hidden="true"><path d="M6 8 L44 28" stroke="#5AA4DD" stroke-width="7" stroke-linecap="round"/><path d="M34 30 L50 31 L44 16 z" fill="#5AA4DD"/></svg>
+          <p style="font-weight: 600; font-size: 18px; margin-top: 8px">Blue arrow</p><p class="muted small">where the voice goes</p></li>
+        <li class="soft"><svg width="56" height="36" viewBox="0 0 56 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="#FFD7D4"/><circle cx="18" cy="18" r="9" fill="#F23A3A" stroke="#fff" stroke-width="2.5"/></svg>
+          <p style="font-weight: 600; font-size: 18px; margin-top: 8px">Red dot</p><p class="muted small">the big word</p></li>
+        <li class="soft"><svg width="56" height="36" viewBox="0 0 56 36" aria-hidden="true"><rect x="2" y="14" width="50" height="9" rx="4.5" fill="#D9A8EE"/></svg>
+          <p style="font-weight: 600; font-size: 18px; margin-top: 8px">Purple bar</p><p class="muted small">stretch this word</p></li>
+        <li class="soft"><svg width="56" height="36" viewBox="0 0 56 36" aria-hidden="true"><circle cx="9" cy="18" r="7" fill="#FFD84D"/><circle cx="27" cy="18" r="7" fill="#FFD84D"/><circle cx="45" cy="18" r="7" fill="#FFD84D"/></svg>
+          <p style="font-weight: 600; font-size: 18px; margin-top: 8px">Yellow dots</p><p class="muted small">say these words quickly</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="row" style="margin-top: 24px">
+    <section class="card" style="flex: 1 1 460px; padding: 36px" aria-labelledby="mic-h">
+      <h2 id="mic-h" style="font-size: 28px">Check your microphone</h2>
+      <p class="muted" style="margin: 6px 0 24px">Your browser will ask to use the microphone. Choose Allow. Then say your name.</p>
+      <div class="row" style="gap: 20px; align-items: center">
+        <button class="btn dark" id="mic" type="button"></button>
+        <div id="bars" aria-hidden="true" style="display: flex; align-items: flex-end; gap: 5px; height: 40px"></div>
+      </div>
+      <p id="mic-status" role="status" style="margin-top: 18px; font-weight: 500; color: var(--ink3)">Not tested yet.</p>
+    </section>
+    <section class="sand" style="flex: 1 1 340px; padding: 36px" aria-labelledby="tips-h">
+      <h2 id="tips-h" style="font-size: 24px; margin-bottom: 12px">Before you start</h2>
+      <ul style="margin: 0; padding-left: 22px; line-height: 1.75; color: #5A3519">
+        <li>Use headphones if you can.</li>
+        <li>Find a quiet place.</li>
+        <li>Use Chrome, Edge, Firefox or Safari.</li>
+        <li>In class, your teacher plays the sound for everyone.</li>
+      </ul>
+    </section>
+  </div>
+  <div style="display: flex; justify-content: flex-end; margin-top: 32px">
+    <a class="btn primary big" href="pretest.html">Go to the pre-test</a>
+  </div>
+</main>
+<footer id="foot"></footer>
+<script type="module">
+import { ITEMS } from './js/data.js';
+import { header, footer, sentence, playBtn, ICON } from './js/ui.js';
+header('Guide');
+footer();
+const item = ITEMS.L05;
+const s = sentence(item);
+document.getElementById('demo').append(s);
+document.getElementById('demo-btn').append(playBtn(item.src, 'Play: I live in London.', '', () => s.redraw(true)));
+
+const bars = document.getElementById('bars');
+for (let i = 0; i < 12; i++) { const b = document.createElement('span'); b.style.cssText = 'width:8px;height:6px;border-radius:4px;background:#E9D3A6'; bars.append(b); }
+const btn = document.getElementById('mic'), status = document.getElementById('mic-status');
+let stream = null, raf = 0, heard = 0;
+const idle = () => { btn.innerHTML = ICON.mic + 'Test my microphone'; };
+idle();
+btn.addEventListener('click', async () => {
+  if (stream) { stop(); return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    status.textContent = 'The browser blocked the microphone. Allow it in the address bar, then try again.';
+    status.style.color = 'var(--bad)';
+    return;
+  }
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const an = ctx.createAnalyser(); an.fftSize = 1024;
+  ctx.createMediaStreamSource(stream).connect(an);
+  const buf = new Float32Array(an.fftSize);
+  btn.innerHTML = ICON.stop + 'Stop the test';
+  status.textContent = 'Listening. Say your name.'; status.style.color = 'var(--ink3)';
+  heard = 0;
+  const tick = () => {
+    an.getFloatTimeDomainData(buf);
+    let rms = 0; for (const v of buf) rms += v * v; rms = Math.sqrt(rms / buf.length);
+    const lvl = Math.min(1, rms * 12);
+    if (lvl > 0.25) heard++;
+    [...bars.children].forEach((b, i) => { const on = lvl * 12 > i; b.style.height = (6 + (on ? (i % 4 + 2) * 7 : 0)) + 'px'; b.style.background = on ? '#0E7F54' : '#E9D3A6'; });
+    if (heard > 20) { status.textContent = 'Your microphone works. You are ready.'; status.style.color = 'var(--rise)'; }
+    raf = requestAnimationFrame(tick);
+  };
+  tick();
+  btn._ctx = ctx;
+});
+function stop() {
+  cancelAnimationFrame(raf);
+  stream.getTracks().forEach((t) => t.stop()); stream = null;
+  if (btn._ctx) btn._ctx.close();
+  idle();
+  if (heard <= 20) { status.textContent = 'We did not hear you. Check the microphone, then test again.'; status.style.color = 'var(--bad)'; }
+}
+</script>
+</body>
+</html>

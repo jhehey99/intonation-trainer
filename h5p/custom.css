@@ -1,0 +1,22 @@
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap');
+html, body, .h5p-content, .h5p-question, .h5p-question * { font-family: Lexend, system-ui, sans-serif !important; color: #4A1F0B; }
+.h5p-content { border: none !important; background: transparent !important; }
+.h5p-question-introduction, .h5p-question-content p { font-size: 18px; line-height: 1.5; }
+.h5p-joubelui-button, .h5p-question-buttons .h5p-joubelui-button {
+  background: #4A1F0B !important; border: none !important; border-radius: 999px !important; box-shadow: none !important;
+  font-family: Lexend, system-ui, sans-serif !important; font-weight: 600 !important; padding: 10px 22px !important; min-height: 44px;
+}
+.h5p-joubelui-button:hover { background: #6B4426 !important; }
+.h5p-multichoice .h5p-answer { border-radius: 16px !important; margin-bottom: 8px !important; background: #FFF8E8 !important; border: 2px solid #F1DDB0 !important; font-size: 18px; }
+.h5p-multichoice .h5p-answer[aria-checked="true"] { border-color: #4A1F0B !important; }
+.h5p-multichoice .h5p-answer.h5p-correct { background: #E3F4EC !important; border-color: #0E7F54 !important; }
+.h5p-multichoice .h5p-answer.h5p-wrong { background: #FDE8E6 !important; border-color: #B42318 !important; }
+.h5p-essay-input-field-textfield, textarea { border-radius: 14px !important; border: 2px solid #E9D3A6 !important; font-size: 17px !important; padding: 12px !important; }
+.h5p-question-feedback { border-radius: 16px !important; }
+.h5p-actions { display: none !important; }
+.h5p-joubelui-button, .h5p-joubelui-button *, .h5p-joubelui-button::before { color: #FFFFFF !important; }
+.h5p-question .h5p-answers .h5p-answer, ul.h5p-answers li.h5p-answer { background: #FFF8E8 !important; border: 2px solid #F1DDB0 !important; border-radius: 16px !important; color: #4A1F0B !important; }
+ul.h5p-answers li.h5p-answer.h5p-selected, ul.h5p-answers li.h5p-answer[aria-checked="true"] { border-color: #4A1F0B !important; background: #FBEBC4 !important; }
+ul.h5p-answers li.h5p-answer.h5p-correct { background: #E3F4EC !important; border-color: #0E7F54 !important; }
+ul.h5p-answers li.h5p-answer.h5p-wrong { background: #FDE8E6 !important; border-color: #B42318 !important; }
+.h5p-question-scorebar-container, .h5p-joubelui-score-bar { display: none !important; }

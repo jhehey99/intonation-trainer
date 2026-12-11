@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results: Intonation Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header id="top"></header>
+<main class="wrap" style="padding-bottom: 40px" id="main"></main>
+<footer id="foot"></footer>
+<script type="module">
+import { ITEMS, POST_SPEAK } from './js/data.js';
+import { header, footer, h, ICON, store, loadRec, play } from './js/ui.js';
+header('Results');
+footer();
+const main = document.getElementById('main');
+const pre = store.get('pre'), post = store.get('post');
+const confirm = store.get('confirm', {});
+
+if (!post) {
+  main.append(h('div', { class: 'card', style: 'margin-top: 16px' },
+    h('h1', { style: 'font-size: 36px' }, 'No results yet'),
+    h('p', { class: 'muted', style: 'margin: 12px 0 24px; font-size: 19px' }, 'Your results show here after you finish Speak.'),
+    h('a', { class: 'btn primary', href: 'speak.html' }, 'Go to Speak')));
+} else render();
+
+function arrows(ms) { return ms.map((m) => h('span', { class: 'ar ' + m }, m === 'rise' ? '↗' : '↘')); }
+function detected(moves) {
+  return moves.map((m) => {
+    const d = Math.abs(m.deltaSt).toFixed(1);
+    const txt = m.detected === 'flat' ? `flat ${d}` : `${m.detected === 'rise' ? '↗ up' : '↘ down'} ${d}`;
+    const wrong = m.points === 0;
+    return h('span', { style: `margin-right: 10px; ${wrong ? 'color: var(--bad); font-weight: 600' : ''}` }, txt + (wrong ? ' ✗' : ''));
+  });
+}
+function total() {
+  let p = 0, max = 0;
+  for (const id of POST_SPEAK) { const r = post.items[id]; max += r.max; p += confirm[id] && confirm[id].points != null ? confirm[id].points : r.points; }
+  return { p, max };
+}
+
+function render() {
+  const t = total();
+  const nConfirmed = POST_SPEAK.filter((id) => confirm[id] && confirm[id].ok).length;
+  const all = nConfirmed === POST_SPEAK.length;
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+  const bar = (w, c) => h('div', { style: `height: 12px; width: ${Math.max(2, w)}%; border-radius: 12px; background: ${c}` });
+  const preSpeak = pre ? pct(pre.points, pre.max) : null;
+
+  const rows = POST_SPEAK.map((id, i) => {
+    const item = ITEMS[id], r = post.items[id], c = confirm[id] || {};
+    const pts = c.points != null ? c.points : r.points;
+    const playMine = h('button', { class: 'icon-btn', type: 'button', 'aria-label': `Play your recording of sentence ${i + 1}`, html: ICON.play });
+    playMine.addEventListener('click', async () => { const b = await loadRec('post:' + id); if (b) play(URL.createObjectURL(b), playMine); });
+    const sel = h('select', { 'aria-label': `Teacher points for sentence ${i + 1}`, style: 'min-height: 40px; border-radius: 10px; border: 2px solid var(--edge); padding: 0 8px; background: #fff' },
+      Array.from({ length: r.max + 1 }, (_, v) => h('option', { value: v, selected: v === pts }, String(v))));
+    sel.addEventListener('change', () => { confirm[id] = { ok: true, points: Number(sel.value) }; store.set('confirm', confirm); render(); });
+    const ok = h('button', { class: 'btn ' + (c.ok ? 'go' : 'line'), type: 'button', style: 'min-height: 40px; padding: 0 16px; font-size: 14px' }, c.ok ? '✓ Confirmed' : 'Confirm');
+    ok.addEventListener('click', () => { confirm[id] = c.ok ? {} : { ok: true, points: pts }; store.set('confirm', confirm); render(); });
+    return h('tr', {},
+      h('th', { scope: 'row', style: 'font-weight: 500' }, h('div', { style: 'display: flex; align-items: center; gap: 12px' }, playMine, h('span', {}, item.text, r.confident ? '' : h('span', { class: 'tag' }, 'teacher check')))),
+      h('td', { style: 'font-weight: 700' }, arrows(item.moves)),
+      h('td', {}, detected(r.moves)),
+      h('td', { style: 'text-align: right; font-weight: 700' }, `${pts} / ${r.max}`),
+      h('td', {}, h('div', { style: 'display: flex; gap: 8px; align-items: center' }, ok, sel)));
+  });
+
+  main.replaceChildren(
+    h('h1', { style: 'font-size: clamp(36px, 5vw, 48px); letter-spacing: -1px; margin-top: 16px' }, 'Your results'),
+    h('p', { class: 'muted', style: 'font-size: 19px; margin: 8px 0 30px; max-width: 62ch' }, 'You read 5 new sentences with no help. The site scored each move of your voice. Your teacher listens and confirms each score in class.'),
+    h('div', { class: 'row' },
+      h('section', { class: 'card', style: 'flex: 1 1 320px' },
+        h('h2', { style: 'font-size: 18px; color: var(--ink2)' }, 'Speaking score'),
+        h('p', { style: 'font-size: 56px; font-weight: 700; line-height: 1; margin-top: 10px' }, String(t.p), h('span', { style: 'font-size: 24px; font-weight: 500; color: var(--ink3)' }, ` of ${t.max} points`)),
+        h('p', { style: `display: inline-block; margin-top: 18px; font-size: 15px; font-weight: 600; padding: 8px 14px; border-radius: 999px; background: ${all ? 'var(--riseSoft)' : 'var(--sand)'}; color: ${all ? 'var(--riseInk)' : '#7A4A12'}` },
+          all ? 'Confirmed by your teacher' : `Draft: ${nConfirmed} of ${POST_SPEAK.length} confirmed`)),
+      h('section', { class: 'card', style: 'flex: 2 1 520px' },
+        h('h2', { style: 'font-size: 18px; color: var(--ink2); margin-bottom: 18px' }, 'Before and after the lesson'),
+        pre ? h('div', { style: 'display: grid; grid-template-columns: 100px minmax(0, 1fr) 90px; align-items: center; row-gap: 12px; column-gap: 16px' },
+          h('span', { style: 'font-weight: 600' }, 'Hearing'),
+          h('div', { style: 'display: flex; flex-direction: column; gap: 6px' }, bar(pct(pre.hearing, pre.hearingMax), '#E9D3A6'), bar(pct(post.hearing, post.hearingMax), '#0E7F54')),
+          h('span', { class: 'muted' }, `${pre.hearing} → ${post.hearing} of ${post.hearingMax}`),
+          h('span', { style: 'font-weight: 600' }, 'Speaking'),
+          h('div', { style: 'display: flex; flex-direction: column; gap: 6px' }, bar(preSpeak, '#E9D3A6'), bar(pct(t.p, t.max), '#0E7F54')),
+          h('span', { class: 'muted' }, `${preSpeak} → ${pct(t.p, t.max)}%`))
+          : h('p', { class: 'muted' }, `Hearing: ${post.hearing} of ${post.hearingMax}. No pre-test found, so there is nothing to compare.`),
+        pre ? h('p', { class: 'small muted', style: 'margin-top: 14px' }, 'Light bar: pre-test. Green bar: Speak (now).') : '')),
+    h('section', { class: 'card', style: 'margin-top: 20px' },
+      h('h2', { style: 'font-size: 24px; margin-bottom: 14px' }, 'Sentence by sentence'),
+      h('div', { style: 'overflow-x: auto' }, h('table', { class: 'rt', style: 'min-width: 860px' },
+        h('thead', {}, h('tr', {}, ...[['Sentence', 34], ['Expected', 11], ['Your voice', 25], ['Points', 10], ['Teacher check', 20]].map(([t, w]) => h('th', { scope: 'col', style: `width: ${w}%` + (t === 'Points' ? '; text-align: right' : '') }, t)))),
+        h('tbody', {}, rows),
+        h('tfoot', {}, h('tr', {}, h('th', { scope: 'row' }, 'Total'), h('td', {}, ''), h('td', { class: 'small muted', style: 'font-weight: 400' }, 'Numbers are semitones.'), h('td', { style: 'text-align: right' }, `${t.p} / ${t.max}`), h('td', { class: 'small muted', style: 'font-weight: 400' }, `${nConfirmed} of ${POST_SPEAK.length} confirmed`)))))),
+    h('section', { class: 'sand row', style: 'margin-top: 20px; gap: 32px' },
+      h('div', { style: 'flex: 1 1 420px' }, h('h2', { style: 'font-size: 22px; margin-bottom: 12px' }, 'How the site scores you'),
+        h('ol', { style: 'margin: 0; padding-left: 22px; color: #5A3519; line-height: 1.6' },
+          h('li', {}, 'It measures how high your voice is, 100 times each second.'),
+          h('li', {}, 'It removes silence and background hum.'),
+          h('li', {}, 'It changes the pitch to semitones, so high and low voices get the same fair test.'),
+          h('li', {}, 'At the end of each part, it checks if your voice went up or down, and how much.'))),
+      h('div', { style: 'flex: 1 1 380px' }, h('h3', { style: 'font-size: 22px; margin-bottom: 12px' }, 'Points for each move'),
+        h('ul', { style: 'margin: 0; padding: 0; list-style: none; color: #5A3519; display: flex; flex-direction: column; gap: 6px' },
+          h('li', {}, h('strong', {}, '2 '), 'the right way, 2 semitones or more'),
+          h('li', {}, h('strong', {}, '1 '), 'the right way, but a small move'),
+          h('li', {}, h('strong', {}, '0 '), 'the wrong way, or almost flat')),
+        h('p', { class: 'small', style: 'margin-top: 12px; color: #5A3519' }, 'Noise or a creaky voice can confuse the site. Lists and choices are hardest to measure. This is why your teacher checks every score.'))),
+    h('div', { class: 'row', style: 'justify-content: space-between; margin-top: 26px' },
+      h('a', { class: 'btn', href: 'lesson.html' }, 'Back to the lesson'),
+      h('button', { class: 'btn line', type: 'button', onclick: () => { if (window.confirm('Delete all results and recordings on this device? The next learner can then start fresh.')) { ['pre', 'post', 'confirm', 'tryDone', 'lessonSlide'].forEach((k) => localStorage.removeItem('it:' + k)); indexedDB.deleteDatabase('intonation-trainer'); location.href = 'index.html'; } } }, 'Clear results for the next learner')));
+}
+</script>
+</body>
+</html>

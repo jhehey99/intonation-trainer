@@ -1,0 +1,1 @@
+{"title": "Predict: Could you help me?", "language": "en", "mainLibrary": "H5P.MultiChoice", "embedTypes": ["iframe"], "license": "U", "defaultLanguage": "en", "preloadedDependencies": [{"machineName": "H5P.MultiChoice", "majorVersion": "1", "minorVersion": "16"}]}

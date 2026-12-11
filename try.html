@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try: Intonation Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<script src="h5p/player/main.bundle.js"></script>
+<style>
+  .stepcard { background: var(--card); border-radius: 24px; padding: 24px 28px; }
+  .stepcard h2 { font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+  .side li a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; text-decoration: none; }
+  .side li a[aria-current="true"] { background: var(--sand); font-weight: 600; }
+</style>
+</head>
+<body>
+<header id="top"></header>
+<main class="wrap row" style="padding-bottom: 40px; align-items: flex-start; gap: 24px">
+  <div style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 16px" id="main"></div>
+  <aside class="card side" style="flex: 1 1 260px; padding: 22px" aria-labelledby="prog-h">
+    <h2 id="prog-h" style="font-size: 18px; margin-bottom: 12px">Your practice</h2>
+    <ol id="list" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 15px"></ol>
+    <p class="small muted" style="margin-top: 16px">In class, your teacher plays the model and the class repeats before you record.</p>
+  </aside>
+</main>
+<footer id="foot"></footer>
+<script type="module">
+import { ITEMS, TRY } from './js/data.js';
+import { header, footer, sentence, playBtn, play, h, ICON, store, decode, trackSvg } from './js/ui.js';
+import { analyse } from './js/scorer.js';
+import { recWidget, feedbackText } from './js/recwidget.js';
+header('Try');
+footer();
+const main = document.getElementById('main');
+let k = Math.min(Math.max(parseInt(location.hash.slice(1)) || 1, 1), TRY.length) - 1;
+const done = store.get('tryDone', {});
+const modelTracks = {};
+
+function list() {
+  document.getElementById('list').replaceChildren(...TRY.map((id, i) => h('li', {},
+    h('a', { href: '#' + (i + 1), 'aria-current': String(i === k), onclick: (e) => { e.preventDefault(); k = i; render(); } },
+      h('span', { 'aria-hidden': 'true', style: `width: 22px; text-align: center; color: ${done[id] ? 'var(--rise)' : 'var(--mute)'}` }, done[id] ? '✓' : String(i + 1)),
+      ITEMS[id].text))));
+}
+
+function h5p(container, name) {
+  return new H5PStandalone.H5P(container, {
+    h5pJsonPath: 'h5p/content/' + name,
+    librariesPath: 'h5p/libraries',
+    frameJs: 'h5p/player/frame.bundle.js',
+    frameCss: 'h5p/player/styles/h5p.css',
+    customCss: 'h5p/custom.css',
+    frame: false, copyright: false, export: false, icon: false, fullScreen: false,
+  }).catch((e) => { container.textContent = 'This activity could not load. Reload the page.'; console.error(e); });
+}
+
+async function modelTrack(item) {
+  if (!modelTracks[item.id]) {
+    const { samples, sampleRate } = await decode(item.src);
+    modelTracks[item.id] = analyse(samples, sampleRate).track;
+  }
+  return modelTracks[item.id];
+}
+
+function render() {
+  const id = TRY[k], item = ITEMS[id];
+  history.replaceState(null, '', '#' + (k + 1));
+  list();
+  const predictBox = h('div', { class: 'h5p-box' });
+  const modelSec = h('section', { class: 'stepcard', hidden: true, 'aria-labelledby': 's2' });
+  const show = h('button', { class: 'btn dark', type: 'button', onclick: () => reveal() }, 'I have answered. Show the model');
+  const s = sentence(item);
+  const reveal = () => { modelSec.hidden = false; show.hidden = true; s.redraw(true); recSec.hidden = false; explainSec.hidden = false; };
+
+  modelSec.append(
+    h('div', { class: 'row', style: 'justify-content: space-between; align-items: center' }, h('h2', { id: 's2', style: 'margin: 0' }, '2. Listen to the model'),
+      h('span', { class: 'pill ' + (item.moves.length === 1 ? item.moves[0] : 'mix') }, item.moves.length === 1 ? (item.moves[0] === 'rise' ? 'Rises ↗' : 'Falls ↘') : item.moves.join(', '))),
+    h('div', { style: 'display: flex; align-items: center; gap: 20px; margin-top: 10px; flex-wrap: wrap' },
+      playBtn(item.src, 'Play the model', 'big', () => s.redraw(true)),
+      h('div', { class: 'scrollx', style: 'flex: 1 1 380px; min-width: 0' }, s)),
+    item.by === 'tts' ? h('p', { class: 'small muted', style: 'margin-top: 8px' }, 'This model is a computer voice until your teacher records it.') : '');
+
+  const modelLine = h('div', { class: 'track' },
+    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Play the model', html: ICON.play, onclick: (e) => play(item.src, e.currentTarget) }),
+    h('span', { class: 'lbl' }, 'Model'), h('div', { style: 'flex: 1; min-width: 0', html: trackSvg([], '#5AA4DD', 'Model pitch line') }));
+  modelTrack(item).then((t) => { modelLine.children[2].innerHTML = trackSvg(t, '#5AA4DD', 'Model pitch line'); }).catch(() => {});
+  const youLine = h('div', { class: 'track' }, h('span', { class: 'lbl', style: 'margin-left: 62px' }, 'You'),
+    h('div', { style: 'flex: 1; min-width: 0' }, h('span', { class: 'small muted' }, 'Record to see your line.')));
+  const fb = h('div', { role: 'status' });
+  const recSec = h('section', { class: 'stepcard', hidden: true, 'aria-labelledby': 's3' },
+    h('h2', { id: 's3' }, '3 and 4. Record yourself, then compare'),
+    h('div', { style: 'display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px' }, modelLine, youLine),
+    recWidget({ item, key: 'try:' + id, onResult: (res) => {
+      youLine.children[1].innerHTML = trackSvg(res.track, '#B8520E', 'Your pitch line');
+      const f = feedbackText(res);
+      fb.replaceChildren(h('div', { class: 'fb ' + f.cls },
+        h('div', {}, h('p', { style: 'font-weight: 600' }, f.text),
+          h('p', { class: 'small' }, `Practice score: ${res.points} of ${res.max}. Practice scores do not count.` + (res.confident ? '' : ' For lists and choices, ask your teacher to listen too.')))));
+      done[id] = true; store.set('tryDone', done); list();
+    } }),
+    h('div', { style: 'margin-top: 12px' }, fb));
+
+  const explainBox = h('div', { class: 'h5p-box' });
+  const explainSec = h('section', { class: 'stepcard', hidden: true, 'aria-labelledby': 's5' }, h('h2', { id: 's5' }, '5. Explain in one line'), explainBox);
+
+  main.replaceChildren(
+    h('div', { class: 'row', style: 'justify-content: space-between; align-items: baseline' },
+      h('h1', { style: 'font-size: 34px' }, `Practice ${k + 1} of ${TRY.length}`),
+      h('p', { class: 'muted' }, 'Predict, listen, record, compare, explain.')),
+    h('section', { class: 'stepcard', 'aria-labelledby': 's1' }, h('h2', { id: 's1' }, '1. Predict'), predictBox, h('div', { style: 'margin-top: 12px' }, show)),
+    modelSec, recSec, explainSec,
+    h('div', { class: 'row', style: 'justify-content: space-between' },
+      h('button', { class: 'btn line', type: 'button', disabled: k === 0, onclick: () => { k--; render(); scrollTo(0, 0); } }, 'Previous sentence'),
+      k === TRY.length - 1 ? h('a', { class: 'btn primary', href: 'lesson.html#19' }, 'Finish: go to Remember')
+        : h('button', { class: 'btn primary', type: 'button', onclick: () => { k++; render(); scrollTo(0, 0); } }, 'Next sentence')));
+  h5p(predictBox, id + '-predict').then(() => hook(predictBox, reveal));
+  h5p(explainBox, id + '-explain');
+}
+
+// Show the model by itself once the learner checks the prediction (H5P xAPI "answered").
+function hook(box, reveal) {
+  const tryHook = (n) => {
+    const fr = box.querySelector('iframe');
+    const H = fr && fr.contentWindow && fr.contentWindow.H5P;
+    if (H && H.externalDispatcher) {
+      H.externalDispatcher.on('xAPI', (ev) => { const v = ev.getVerb && ev.getVerb(); if (v === 'answered' || v === 'completed') reveal(); });
+    } else if (n < 20) setTimeout(() => tryHook(n + 1), 250);
+  };
+  tryHook(0);
+}
+window.addEventListener('hashchange', () => { const n = parseInt(location.hash.slice(1)); if (n && n - 1 !== k) { k = n - 1; render(); } });
+render();
+</script>
+</body>
+</html>
