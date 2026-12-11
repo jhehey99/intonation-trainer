@@ -1,6 +1,8 @@
 // Every sentence in the site. words: display words. focus: {wordIndex: 'rise'|'fall'}.
 // by: who recorded the model ('teacher' or 'tts' placeholder). No src = no model audio.
 const T = 'teacher', V = 'tts';
+// Raise this number after you replace audio files, so browsers fetch the new files.
+export const AUDIO_VERSION = 2;
 const it = (text, words, focus, by, src) => ({ text, words, focus, by, src });
 
 export const ITEMS = {
@@ -43,7 +45,7 @@ export const ITEMS = {
 };
 for (const [id, x] of Object.entries(ITEMS)) {
   x.id = id;
-  if (x.by && !x.src) x.src = 'audio/' + id + '.mp3';
+  if (x.by && !x.src) x.src = 'audio/' + id + '.mp3?v=' + AUDIO_VERSION;
   x.moves = Object.keys(x.focus).map(Number).sort((a, b) => a - b).map((k) => x.focus[k]);
 }
 

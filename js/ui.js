@@ -104,16 +104,26 @@ export function marked(item) {
 }
 
 // ---------- audio ----------
+// One Audio element per file, loaded as soon as a play button appears, so play starts at once.
+const cache = new Map();
+export function preload(src) {
+  if (!src || src.startsWith('blob:')) return null;
+  let a = cache.get(src);
+  if (!a) { a = new Audio(); a.preload = 'auto'; a.src = src; a.load(); cache.set(src, a); }
+  return a;
+}
 let snd = null, sndBtn = null;
 export function play(src, btn, onend) {
   if (snd) { snd.pause(); if (sndBtn) sndBtn.classList.remove('playing'); }
-  snd = new Audio(src);
+  snd = preload(src) || new Audio(src);
+  snd.currentTime = 0;
   sndBtn = btn || null;
   if (btn) btn.classList.add('playing');
   snd.onended = () => { if (btn) btn.classList.remove('playing'); if (onend) onend(); };
   return snd.play().catch(() => { if (btn) btn.classList.remove('playing'); });
 }
 export function playBtn(src, label, cls = '', onplay) {
+  preload(src);
   const b = h('button', { class: 'icon-btn ' + cls, type: 'button', 'aria-label': label, html: ICON.speaker });
   b.addEventListener('click', () => { play(src, b); if (onplay) onplay(); });
   return b;

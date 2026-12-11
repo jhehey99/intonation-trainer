@@ -49,12 +49,13 @@
 <footer id="foot"></footer>
 <script type="module">
 import { ITEMS } from './js/data.js';
-import { header, footer, sentence, play, h, ICON } from './js/ui.js';
+import { header, footer, sentence, play, preload, h, ICON } from './js/ui.js';
 header('');
 footer();
 const pair = document.getElementById('pair');
 [['L02a', 'I agree.', 'fall'], ['L02b', 'I am surprised.', 'rise']].forEach(([id, means, m]) => {
   const item = ITEMS[id];
+  preload(item.src);
   const s = sentence(item, { size: 'sm' });
   const btn = h('button', { class: 'icon-btn light', type: 'button', 'aria-label': 'Play ' + item.text, html: ICON.speaker });
   btn.addEventListener('click', () => { play(item.src, btn); s.redraw(true); });
